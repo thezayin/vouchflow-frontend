@@ -21,7 +21,8 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Run Playwright E2E Suite
         run: npm --workspace=apps/web run preview -- --port 5173 & sleep 2 && npx playwright test
-publish-image:
+
+  publish-image:
     name: Build & Push Docker Image to GHCR
     needs: build-and-e2e
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
