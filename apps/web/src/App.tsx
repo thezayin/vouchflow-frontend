@@ -88,7 +88,7 @@ function AppRoutes() {
   const [maintenanceBanner, setMaintenanceBanner] = useState('');
 
   useEffect(() => {
-    const baseUrl = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:4000').replace(/\/$/, '');
+    const baseUrl = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000').replace(/\/$/, '');
     fetch(`${baseUrl}/health`)
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
