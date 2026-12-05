@@ -761,3 +761,27 @@ test('verifies Super-Admin Geo/IP blocklist rules, user/tenant suspension, and R
     /Workspace Suspended \(Read-Only Mode\)/i
   );
 });
+
+
+test('displays global maintenanceBanner when /health reports active platform maintenance', async ({
+  page,
+}) => {
+  await page.route('**/health', async (route) => {
+    return route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        status: 'ok',
+        platform: {
+          maintenanceBanner: 'Scheduled SMS gateway maintenance at 22:00 UTC.',
+        },
+      }),
+    });
+  });
+
+  await page.goto('/login');
+  const banner = page.getByRole('status').filter({
+    hasText: 'Scheduled SMS gateway maintenance at 22:00 UTC.',
+  });
+  await expect(banner).toBeVisible();
+});
