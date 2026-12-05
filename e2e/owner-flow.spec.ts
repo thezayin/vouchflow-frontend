@@ -36,6 +36,110 @@ async function mockVouchFlowBackend(page: Page) {
     const pathname = url.pathname;
     const method = route.request().method();
 
+    if (pathname === '/api/admin/errors' && method === 'GET') {
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ runtimeErrors: [], activityErrors: [] }),
+      });
+    }
+    if (pathname === '/api/admin/auth-timeline' && method === 'GET') {
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ recentLogins: [], otps: [] }),
+      });
+    }
+    if (pathname === '/api/admin/dispatches' && method === 'GET') {
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ dispatches: [] }),
+      });
+    }
+    if (pathname === '/api/admin/providers/health' && method === 'GET') {
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          services: {
+            database: { ok: true, latencyMs: 4 },
+            redis: { ok: true },
+            resend: { configured: true },
+            twilio: { configured: true },
+          },
+          pauseState: { smsPaused: false, emailPaused: false },
+        }),
+      });
+    }
+    if (pathname === '/api/admin/metrics/timeseries' && method === 'GET') {
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ series: [] }),
+      });
+    }
+    if (pathname === '/api/admin/costs/estimate' && method === 'GET') {
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          estimatedMrrGbp: 98,
+          smsSent30d: 120,
+          estimatedSmsCostGbp: 2.4,
+          emailSent30d: 360,
+          estimatedEmailCostGbp: 0.3,
+          grossMarginGbp: 95.3,
+          highUtilizationTenants: [],
+        }),
+      });
+    }
+    if (pathname === '/api/admin/queues/stats' && method === 'GET') {
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          queueName: 'review-dispatch',
+          isPaused: false,
+          counts: { waiting: 0, active: 0, delayed: 0, failed: 0, completed: 480 },
+        }),
+      });
+    }
+    if (pathname === '/api/admin/feature-flags' && method === 'GET') {
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          flags: {
+            signupsEnabled: true,
+            outboundSmsEnabled: true,
+            outboundEmailEnabled: true,
+            strictGeoBlockEnabled: false,
+            maintenanceBanner: '',
+          },
+        }),
+      });
+    }
+    if (pathname === '/api/admin/observability/status' && method === 'GET') {
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          sinks: {
+            sentry: { configured: false },
+            posthog: { configured: false },
+            openTelemetry: { configured: false },
+          },
+        }),
+      });
+    }
+    if (pathname.startsWith('/api/admin/tables/') && method === 'GET') {
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ rows: [], total: 0, page: 1, pageSize: 15 }),
+      });
+    }
     if (pathname === '/api/docs.json') {
       return route.fulfill({ status: 404, body: '{}' });
     }
@@ -516,6 +620,7 @@ test('verifies SUPER_ADMIN access to /admin, dead-letter replay, and tenant subs
     await otpInputs.first().fill('123456');
   }
 
+  await expect(page).toHaveURL(/\/dashboard$/);
   await page.goto('/admin');
   await expect(
     page.getByRole('heading', { name: 'Super-Admin Platform Oversight' })
@@ -627,6 +732,7 @@ test('verifies Super-Admin Geo/IP blocklist rules, user/tenant suspension, and R
     await otpInputs.nth(i).fill(String(i + 1));
   }
 
+  await expect(page).toHaveURL(/\/dashboard$/);
   await page.goto('/admin');
   await page.getByLabel('Block rule type').selectOption('CITY');
   await page.getByPlaceholder(/City name/i).fill('London');
