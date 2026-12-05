@@ -85,6 +85,19 @@ function AppRoutes() {
     navigate('/login', { replace: true });
   };
 
+  const [maintenanceBanner, setMaintenanceBanner] = useState('');
+
+  useEffect(() => {
+    const baseUrl = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:4000').replace(/\/$/, '');
+    fetch(`${baseUrl}/health`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        const banner = data?.platform?.maintenanceBanner;
+        if (typeof banner === 'string') setMaintenanceBanner(banner.trim());
+      })
+      .catch(() => {});
+  }, []);
+
   if (isRestoring) {
     return (
       <div
@@ -102,7 +115,24 @@ function AppRoutes() {
   }
 
   return (
-    <Routes>
+    <>
+      {maintenanceBanner ? (
+        <div
+          role="status"
+          style={{
+            background: 'var(--vf-warn-bg, #fef3c7)',
+            color: 'var(--vf-warn-text, #92400e)',
+            borderBottom: '1px solid var(--vf-warn-border, #f59e0b)',
+            padding: '8px 16px',
+            fontSize: '13px',
+            fontWeight: 600,
+            textAlign: 'center',
+          }}
+        >
+          {maintenanceBanner}
+        </div>
+      ) : null}
+      <Routes>
       <Route path="/" element={<LandingPage session={session} />} />
       <Route
         path="/admin"
@@ -228,7 +258,8 @@ function AppRoutes() {
         path="*"
         element={<Navigate to={session ? '/dashboard' : '/docs'} replace />}
       />
-    </Routes>
+      </Routes>
+    </>
   );
 }
 
