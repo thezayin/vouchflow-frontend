@@ -23,6 +23,7 @@ const ADMIN_SESSION: AuthSession = {
     name: 'Platform Admin',
     email: 'admin@vouchflow.io',
     role: 'SUPER_ADMIN',
+    businessId: null,
   },
   business: {
     id: 'biz-platform',

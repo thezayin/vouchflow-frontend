@@ -5,5 +5,18 @@
     "rootDir": "src",
     "outDir": "dist"
   },
-  "include": ["src"]
+  "include": [
+    "src"
+  ],
+  "references": [
+    {
+      "path": "../core-domain"
+    },
+    {
+      "path": "../core-ui"
+    },
+    {
+      "path": "../core-data"
+    }
+  ]
 }

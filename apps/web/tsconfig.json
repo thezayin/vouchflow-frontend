@@ -12,13 +12,10 @@
       "path": "../../packages/core-domain"
     },
     {
-      "path": "../../packages/core-data"
-    },
-    {
       "path": "../../packages/core-ui"
     },
     {
-      "path": "../../packages/feature-docs"
+      "path": "../../packages/core-data"
     },
     {
       "path": "../../packages/feature-auth"
@@ -27,7 +24,13 @@
       "path": "../../packages/feature-dashboard"
     },
     {
+      "path": "../../packages/feature-docs"
+    },
+    {
       "path": "../../packages/feature-marketing"
+    },
+    {
+      "path": "../../packages/feature-admin"
     }
   ]
 }

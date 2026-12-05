@@ -10,10 +10,8 @@ function createStubAdminRepo(): AdminRepository {
   return {
     getOverview: vi.fn(),
     listBusinesses: vi.fn(),
-    getBusinessDetails: vi.fn(),
     updateBusinessSubscription: vi.fn(),
-    bulkUpdateMonthlyLimits: vi.fn(),
-    replayDeadLetterRequest: vi.fn(),
+    replayDeadLetter: vi.fn(),
     bulkReplayDeadLetterRequests: vi.fn(),
     rotateApiKey: vi.fn(),
     sendTestWebhook: vi.fn(),
@@ -120,7 +118,7 @@ function createStubAdminRepo(): AdminRepository {
         telemetryLogIngest: { configured: false },
       },
     }),
-  };
+  } as unknown as AdminRepository;
 }
 
 describe('Super-Admin Slice 1–4 UI & Telemetry', () => {
