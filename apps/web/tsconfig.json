@@ -1,0 +1,33 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true
+  },
+  "include": [
+    "src",
+    "vite.config.ts"
+  ],
+  "references": [
+    {
+      "path": "../../packages/core-domain"
+    },
+    {
+      "path": "../../packages/core-data"
+    },
+    {
+      "path": "../../packages/core-ui"
+    },
+    {
+      "path": "../../packages/feature-docs"
+    },
+    {
+      "path": "../../packages/feature-auth"
+    },
+    {
+      "path": "../../packages/feature-dashboard"
+    },
+    {
+      "path": "../../packages/feature-marketing"
+    }
+  ]
+}

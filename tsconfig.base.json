@@ -1,0 +1,40 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": [
+      "ES2022",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "skipLibCheck": true,
+    "jsx": "react-jsx",
+    "paths": {
+      "@vouchflow/core-domain": [
+        "./packages/core-domain/src/index.ts"
+      ],
+      "@vouchflow/core-data": [
+        "./packages/core-data/src/index.ts"
+      ],
+      "@vouchflow/core-ui": [
+        "./packages/core-ui/src/index.ts"
+      ],
+      "@vouchflow/feature-docs": [
+        "./packages/feature-docs/src/index.ts"
+      ],
+      "@vouchflow/feature-auth": [
+        "./packages/feature-auth/src/index.ts"
+      ],
+      "@vouchflow/feature-dashboard": [
+        "./packages/feature-dashboard/src/index.ts"
+      ],
+      "@vouchflow/feature-marketing": [
+        "./packages/feature-marketing/src/index.ts"
+      ]
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "name": "@vouchflow/feature-marketing",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "dependencies": {
+    "lucide-react": "^1.87.0",
+    "react": "^19.3.1",
+    "react-router-dom": "^7.18.7"
+  }
+}
