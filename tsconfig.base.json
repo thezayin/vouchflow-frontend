@@ -34,6 +34,9 @@
       ],
       "@vouchflow/feature-marketing": [
         "./packages/feature-marketing/src/index.ts"
+      ],
+      "@vouchflow/feature-admin": [
+        "./packages/feature-admin/src/index.ts"
       ]
     }
   }
