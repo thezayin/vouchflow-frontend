@@ -7,8 +7,8 @@
   ],
   "scripts": {
     "dev": "npm --workspace=apps/web run dev",
-    "build": "tsc -b apps/web && npm --workspace=apps/web run build",
-    "typecheck": "tsc -b apps/web",
+    "build": "tsc -b packages/core-domain packages/core-ui && tsc -b packages/core-data && tsc -b packages/feature-auth packages/feature-dashboard packages/feature-docs packages/feature-marketing packages/feature-admin && npm --workspace=apps/web run build",
+    "typecheck": "tsc -b packages/core-domain packages/core-ui && tsc -b packages/core-data && tsc -b packages/feature-auth packages/feature-dashboard packages/feature-docs packages/feature-marketing packages/feature-admin && tsc -b apps/web",
     "test": "vitest run",
     "test:e2e": "playwright test"
   },
@@ -18,5 +18,8 @@
     "@testing-library/react": "^16.3.3",
     "jsdom": "^31.0.1",
     "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "lucide-react": "^1.88.0"
   }
 }

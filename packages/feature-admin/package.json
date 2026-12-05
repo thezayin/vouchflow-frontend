@@ -11,7 +11,7 @@
   "dependencies": {
     "@vouchflow/core-domain": "*",
     "@vouchflow/core-ui": "*",
-    "lucide-react": "^0.475.0",
+    "lucide-react": "^1.88.0",
     "react": "^19.0.0"
   }
 }
