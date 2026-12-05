@@ -4,7 +4,7 @@ WORKDIR /app
 COPY package*.json ./
 COPY apps/web/package*.json ./apps/web/
 COPY packages ./packages/
-RUN npm ci
+RUN npm install
 
 COPY . .
 ARG VITE_API_BASE_URL=""
