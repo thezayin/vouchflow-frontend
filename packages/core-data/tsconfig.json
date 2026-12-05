@@ -3,8 +3,16 @@
   "compilerOptions": {
     "composite": true,
     "outDir": "./dist",
-    "rootDir": "./src"
+    "rootDir": "./src",
+    "declaration": true,
+    "noEmit": false
   },
-  "include": ["src"],
-  "references": [{ "path": "../core-domain" }]
+  "include": [
+    "src"
+  ],
+  "references": [
+    {
+      "path": "../core-domain"
+    }
+  ]
 }
