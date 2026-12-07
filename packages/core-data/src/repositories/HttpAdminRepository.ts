@@ -1,3 +1,13 @@
+import type {
+  DataMaskingRule,
+  PostgresDataApiConfigResult,
+  PostgresMonitoringResult,
+  PostgresRolesResult,
+  PostgresSchemasResult,
+  PostgresSnapshotExportResult,
+  PostgresSqlExecutionResult,
+  ScopedDataApiToken,
+} from "@vouchflow/core-domain";
 import { createW3CTraceparent } from '../telemetry/TelemetryReporter';
 import type { AdminObservabilityStatusResult } from '@vouchflow/core-domain';
 import type { AdminCostEstimateResult, AdminFeatureFlags, AdminFeatureFlagsResult, AdminQueueStatsResult, AdminTimeSeriesResult } from '@vouchflow/core-domain';
@@ -359,5 +369,63 @@ export class HttpAdminRepository implements AdminRepository {
 
   async getObservabilityStatus(): Promise<AdminObservabilityStatusResult> {
     return this.requestJson<AdminObservabilityStatusResult>('/api/admin/observability/status');
+  }
+
+  async getPostgresMonitoring(window = "1h"): Promise<PostgresMonitoringResult> {
+    return this.requestJson<PostgresMonitoringResult>(`/api/admin/db/monitoring?window=${encodeURIComponent(window)}`);
+  }
+
+  async cancelPostgresQuery(pid: number, terminate = false): Promise<{ pid: number; terminated: boolean; signaled: boolean }> {
+    return this.requestJson(`/api/admin/db/queries/${pid}/cancel`, {
+      method: "POST",
+      body: JSON.stringify({ terminate }),
+    });
+  }
+
+  async executePostgresSql(params: { sql: string; allowWrite?: boolean; explain?: boolean }): Promise<PostgresSqlExecutionResult> {
+    return this.requestJson<PostgresSqlExecutionResult>("/api/admin/db/sql", {
+      method: "POST",
+      body: JSON.stringify(params),
+    });
+  }
+
+  async exportPostgresSnapshot(params: { tables?: string[]; maskPii?: boolean }): Promise<PostgresSnapshotExportResult> {
+    return this.requestJson<PostgresSnapshotExportResult>("/api/admin/db/snapshots/export", {
+      method: "POST",
+      body: JSON.stringify(params),
+    });
+  }
+
+  async runPostgresMaintenance(params: { action: "VACUUM_ANALYZE" | "ANALYZE"; tableName?: string }): Promise<{ operation: PostgresMonitoringResult["systemOperations"][number] }> {
+    return this.requestJson("/api/admin/db/maintenance", {
+      method: "POST",
+      body: JSON.stringify(params),
+    });
+  }
+
+  async getPostgresSchemas(): Promise<PostgresSchemasResult> {
+    return this.requestJson<PostgresSchemasResult>("/api/admin/db/schemas");
+  }
+
+  async getPostgresRoles(): Promise<PostgresRolesResult> {
+    return this.requestJson<PostgresRolesResult>("/api/admin/db/roles");
+  }
+
+  async getPostgresConfig(): Promise<PostgresDataApiConfigResult> {
+    return this.requestJson<PostgresDataApiConfigResult>("/api/admin/db/config");
+  }
+
+  async updatePostgresMasking(params: { dataApiEnabled?: boolean; rules?: DataMaskingRule[] }): Promise<PostgresDataApiConfigResult> {
+    return this.requestJson<PostgresDataApiConfigResult>("/api/admin/db/masking", {
+      method: "PATCH",
+      body: JSON.stringify(params),
+    });
+  }
+
+  async createPostgresDataApiToken(params: { label: string; allowedTables: string[]; readOnly?: boolean; ttlDays?: number }): Promise<{ token: string; metadata: ScopedDataApiToken }> {
+    return this.requestJson("/api/admin/db/data-api/tokens", {
+      method: "POST",
+      body: JSON.stringify(params),
+    });
   }
 }
