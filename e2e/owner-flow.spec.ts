@@ -625,12 +625,15 @@ test('verifies SUPER_ADMIN access to /admin, dead-letter replay, and tenant subs
   await expect(
     page.getByRole('heading', { name: 'Super-Admin Platform Oversight' })
   ).toBeVisible();
+
+  await page.getByRole('button', { name: 'Dispatch Stream & DLQ' }).click();
   await expect(page.getByText('dlq-req-901')).toBeVisible();
 
   await page.getByRole('button', { name: /^Replay$/i }).first().click();
   await expect(page.getByRole('status')).toContainText(/Replayed dead-letter request dlq-req-901/i);
   await expect(page.locator('code', { hasText: 'dlq-req-901' })).not.toBeVisible();
 
+  await page.getByRole('button', { name: 'Plans & Quotas' }).click();
   await page.getByLabel('Plan for Northside Dental').selectOption('PRO');
   await page.getByLabel('Monthly limit for Northside Dental').fill('2500');
   await page.getByRole('button', { name: /Save Override/i }).click();
@@ -734,12 +737,14 @@ test('verifies Super-Admin Geo/IP blocklist rules, user/tenant suspension, and R
 
   await expect(page).toHaveURL(/\/dashboard$/);
   await page.goto('/admin');
+  await page.getByRole('button', { name: 'Geo & IP Firewall' }).click();
   await page.getByLabel('Block rule type').selectOption('CITY');
   await page.getByPlaceholder(/City name/i).fill('London');
   await page.getByPlaceholder(/Country ISO-2/i).fill('GB');
   await page.getByRole('button', { name: /Add Block Rule/i }).click();
   await expect(page.getByText('London (GB)')).toBeVisible();
 
+  await page.getByRole('button', { name: 'Suspension & Forensics' }).click();
   await page.getByRole('button', { name: /Suspend \(Read-Only\)/i }).first().click();
   await expect(page.getByText('SUSPENDED (READ-ONLY)')).toBeVisible();
 
