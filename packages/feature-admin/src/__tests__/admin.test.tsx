@@ -180,8 +180,10 @@ describe('SuperAdminConsolePage', () => {
       await screen.findByRole('heading', { name: 'Super-Admin Platform Oversight' })
     ).toBeInTheDocument();
 
+    // Navigate to Dispatch Stream & DLQ sub-page
+    fireEvent.click(screen.getByRole('button', { name: /Dispatch Stream & DLQ/i }));
     // Select both dead-letter rows and trigger Bulk Replay
-    fireEvent.click(screen.getByLabelText('Select dead-letter dlq-101'));
+    fireEvent.click(await screen.findByLabelText('Select dead-letter dlq-101'));
     fireEvent.click(screen.getByLabelText('Select dead-letter dlq-102'));
     fireEvent.click(screen.getByRole('button', { name: /Bulk Replay \(2\)/i }));
 
@@ -194,8 +196,10 @@ describe('SuperAdminConsolePage', () => {
     expect(screen.queryByText('dlq-101')).not.toBeInTheDocument();
     expect(screen.queryByText('dlq-102')).not.toBeInTheDocument();
 
+    // Navigate to Plans & Quotas sub-page
+    fireEvent.click(screen.getByRole('button', { name: /Plans & Quotas/i }));
     // Select both tenants and apply a bulk monthly limit override
-    fireEvent.click(screen.getByLabelText('Select tenant Northside Dental'));
+    fireEvent.click(await screen.findByLabelText('Select tenant Northside Dental'));
     fireEvent.click(screen.getByLabelText('Select tenant City Physio Clinic'));
     fireEvent.change(screen.getByLabelText('Bulk monthly limit'), {
       target: { value: '5000' },
@@ -213,6 +217,13 @@ describe('SuperAdminConsolePage', () => {
     );
     expect(screen.getByText('120 / 5000')).toBeInTheDocument();
     expect(screen.getByText('410 / 5000')).toBeInTheDocument();
+
+    // Open VF-OPS CLI drawer and execute a command
+    fireEvent.click(screen.getByRole('button', { name: /VF-OPS CLI/i }));
+    const cliInput = await screen.findByLabelText('VF-OPS CLI command input');
+    fireEvent.change(cliInput, { target: { value: 'tenants list' } });
+    fireEvent.submit(cliInput.closest('form')!);
+    expect(await screen.findByText(/Northside Dental \| STARTER \| 120\/5000/i)).toBeInTheDocument();
   });
 });
 

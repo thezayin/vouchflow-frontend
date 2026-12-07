@@ -135,7 +135,7 @@ function AppRoutes() {
       <Routes>
       <Route path="/" element={<LandingPage session={session} />} />
       <Route
-        path="/admin"
+        path="/admin/*"
         element={
           session ? (
             session.user.role === 'SUPER_ADMIN' ? (
