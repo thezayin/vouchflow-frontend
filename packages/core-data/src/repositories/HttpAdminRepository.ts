@@ -1,4 +1,12 @@
 import type {
+  RedisCliResult,
+  RedisKeyInspectResult,
+  RedisOverviewResult,
+  RedisScanKeysResult,
+  RedisSecurityResult,
+  RedisSlowlogResult,
+} from "@vouchflow/core-domain";
+import type {
   DataMaskingRule,
   PostgresDataApiConfigResult,
   PostgresMonitoringResult,
@@ -427,5 +435,53 @@ export class HttpAdminRepository implements AdminRepository {
       method: "POST",
       body: JSON.stringify(params),
     });
+  }
+
+  async getRedisOverview(): Promise<RedisOverviewResult> {
+    return this.requestJson<RedisOverviewResult>("/api/admin/redis/overview");
+  }
+
+  async updateRedisConfig(evictionPolicy: string): Promise<{ evictionPolicy: string }> {
+    return this.requestJson("/api/admin/redis/config", {
+      method: "PATCH",
+      body: JSON.stringify({ evictionPolicy }),
+    });
+  }
+
+  async getRedisSlowlog(limit = 25): Promise<RedisSlowlogResult> {
+    return this.requestJson<RedisSlowlogResult>(`/api/admin/redis/slowlog?limit=${limit}`);
+  }
+
+  async resetRedisSlowlog(): Promise<{ reset: boolean }> {
+    return this.requestJson("/api/admin/redis/slowlog/reset", { method: "POST" });
+  }
+
+  async scanRedisKeys(pattern = "*", limit = 60): Promise<RedisScanKeysResult> {
+    return this.requestJson<RedisScanKeysResult>(`/api/admin/redis/keys?pattern=${encodeURIComponent(pattern)}&limit=${limit}`);
+  }
+
+  async inspectRedisKey(key: string): Promise<RedisKeyInspectResult> {
+    return this.requestJson<RedisKeyInspectResult>("/api/admin/redis/keys/inspect", {
+      method: "POST",
+      body: JSON.stringify({ key }),
+    });
+  }
+
+  async mutateRedisKey(params: { key: string; action: "DEL" | "EXPIRE" | "PERSIST"; ttlSeconds?: number }): Promise<{ key: string; action: string; affected: number }> {
+    return this.requestJson("/api/admin/redis/keys/mutate", {
+      method: "POST",
+      body: JSON.stringify(params),
+    });
+  }
+
+  async executeRedisCli(params: { command: string; allowWrite?: boolean }): Promise<RedisCliResult> {
+    return this.requestJson<RedisCliResult>("/api/admin/redis/cli", {
+      method: "POST",
+      body: JSON.stringify(params),
+    });
+  }
+
+  async getRedisSecurity(): Promise<RedisSecurityResult> {
+    return this.requestJson<RedisSecurityResult>("/api/admin/redis/security");
   }
 }

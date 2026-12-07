@@ -176,6 +176,22 @@ export function OpsCliConsole({
         }
         return;
       }
+      if (root === 'redis') {
+        if ((sub === 'info' || !sub) && repository.getRedisOverview) {
+          appendEntry(trimmed, JSON.stringify(await repository.getRedisOverview(), null, 2), 'ok');
+          return;
+        }
+        if (sub === 'scan' && repository.scanRedisKeys) {
+          appendEntry(trimmed, JSON.stringify(await repository.scanRedisKeys(parts[2] || "*", 25), null, 2), 'ok');
+          return;
+        }
+        if (sub === 'cli' && repository.executeRedisCli) {
+          const cmdStr = trimmed.replace(/^redis\s+cli\s+/i, "");
+          const res = await repository.executeRedisCli({ command: cmdStr, allowWrite: false });
+          appendEntry(trimmed, JSON.stringify(res.result, null, 2), 'ok');
+          return;
+        }
+      }
       if (root === 'queues') {
         if ((sub === 'status' || !sub) && repository.getQueuesStatus) {
           appendEntry(trimmed, JSON.stringify(await repository.getQueuesStatus(), null, 2), 'ok');
