@@ -451,3 +451,100 @@ export interface PostgresSnapshotExportResult {
   totalRows: number;
   data: Record<string, unknown[]>;
 }
+
+export interface RedisOverviewResult {
+  checkedAt: string;
+  pingLatencyMs: number;
+  server: {
+    redisVersion: string;
+    mode: string;
+    os: string;
+    uptimeSeconds: number;
+    tcpPort: number;
+  };
+  memory: {
+    usedMemoryBytes: number;
+    usedMemoryHuman: string;
+    usedMemoryRssBytes: number;
+    usedMemoryPeakHuman: string;
+    maxmemoryBytes: number;
+    maxmemoryHuman: string;
+    memoryUtilizationPct: number | null;
+    evictionPolicy: string;
+    fragmentationRatio: number;
+  };
+  throughput: {
+    instantaneousOpsPerSec: number;
+    totalCommandsProcessed: number;
+    keyspaceHits: number;
+    keyspaceMisses: number;
+    hitRatePercent: number;
+    evictedKeys: number;
+    expiredKeys: number;
+    netInputBytes: number;
+    netOutputBytes: number;
+  };
+  clients: {
+    connectedClients: number;
+    blockedClients: number;
+    maxClients: number;
+    rejectedConnections: number;
+  };
+  keyspace: {
+    totalKeys: number;
+    databases: Array<{ db: string; keys: number; expires: number; avgTtlMs: number }>;
+  };
+  alerts: Array<{ severity: "info" | "warn"; title: string; detail: string }>;
+}
+
+export interface RedisSlowlogResult {
+  entries: Array<{
+    id: number;
+    timestamp: string;
+    durationMicros: number;
+    command: string;
+    clientAddr: string | null;
+    clientName: string | null;
+  }>;
+}
+
+export interface RedisScanKeysResult {
+  pattern: string;
+  count: number;
+  truncated: boolean;
+  keys: Array<{
+    key: string;
+    type: string;
+    ttlSeconds: number;
+  }>;
+}
+
+export interface RedisKeyInspectResult {
+  key: string;
+  type: string;
+  ttlSeconds: number;
+  memoryBytes: number | null;
+  preview: unknown;
+}
+
+export interface RedisCliResult {
+  command: string;
+  mode: "READ" | "WRITE";
+  durationMs: number;
+  result: unknown;
+}
+
+export interface RedisSecurityResult {
+  tlsEnabled: boolean;
+  currentUser: string;
+  aclUsers: string[];
+  clients: Array<{
+    id: string;
+    addr: string;
+    name: string;
+    ageSeconds: number;
+    idleSeconds: number;
+    db: number;
+    cmd: string;
+  }>;
+}

@@ -47,7 +47,7 @@ import {
 } from '../navigation/adminRoutes';
 import { CommandPaletteModal } from '../components/CommandPaletteModal';
 import { OpsCliConsole, OpsCliDrawer } from '../components/OpsCliDrawer';
-import { RedisSubpageView } from '../components/ControlPlaneModules';
+import { RedisControlPlane } from '../components/RedisControlPlane';
 import { PostgresControlPlane } from '../components/PostgresControlPlane';
 
 export interface SuperAdminConsolePageProps {
@@ -839,8 +839,11 @@ export function SuperAdminConsolePage({
 
     if (path.startsWith('/admin/redis/')) {
       return (
-        <RedisSubpageView
+        <RedisControlPlane
           subRoute={path}
+          repository={repository}
+          onStatus={(msg) => setStatusNotice(msg)}
+          onError={(msg) => setErrorMsg(msg)}
           onOpenCli={(cmd) => openCliWithCommand(cmd)}
         />
       );

@@ -1,4 +1,12 @@
 import type {
+  RedisCliResult,
+  RedisKeyInspectResult,
+  RedisOverviewResult,
+  RedisScanKeysResult,
+  RedisSecurityResult,
+  RedisSlowlogResult,
+} from "../entities/AdminModels.js";
+import type {
   DataMaskingRule,
   PostgresDataApiConfigResult,
   PostgresMonitoringResult,
@@ -103,4 +111,13 @@ export interface AdminRepository {
   getPostgresConfig?(): Promise<PostgresDataApiConfigResult>;
   updatePostgresMasking?(params: { dataApiEnabled?: boolean; rules?: DataMaskingRule[] }): Promise<PostgresDataApiConfigResult>;
   createPostgresDataApiToken?(params: { label: string; allowedTables: string[]; readOnly?: boolean; ttlDays?: number }): Promise<{ token: string; metadata: ScopedDataApiToken }>;
+  getRedisOverview?(): Promise<RedisOverviewResult>;
+  updateRedisConfig?(evictionPolicy: string): Promise<{ evictionPolicy: string }>;
+  getRedisSlowlog?(limit?: number): Promise<RedisSlowlogResult>;
+  resetRedisSlowlog?(): Promise<{ reset: boolean }>;
+  scanRedisKeys?(pattern?: string, limit?: number): Promise<RedisScanKeysResult>;
+  inspectRedisKey?(key: string): Promise<RedisKeyInspectResult>;
+  mutateRedisKey?(params: { key: string; action: "DEL" | "EXPIRE" | "PERSIST"; ttlSeconds?: number }): Promise<{ key: string; action: string; affected: number }>;
+  executeRedisCli?(params: { command: string; allowWrite?: boolean }): Promise<RedisCliResult>;
+  getRedisSecurity?(): Promise<RedisSecurityResult>;
 }
