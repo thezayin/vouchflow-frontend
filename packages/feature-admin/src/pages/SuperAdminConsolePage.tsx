@@ -47,10 +47,8 @@ import {
 } from '../navigation/adminRoutes';
 import { CommandPaletteModal } from '../components/CommandPaletteModal';
 import { OpsCliConsole, OpsCliDrawer } from '../components/OpsCliDrawer';
-import {
-  PostgresSubpageView,
-  RedisSubpageView,
-} from '../components/ControlPlaneModules';
+import { RedisSubpageView } from '../components/ControlPlaneModules';
+import { PostgresControlPlane } from '../components/PostgresControlPlane';
 
 export interface SuperAdminConsolePageProps {
   session: AuthSession;
@@ -819,8 +817,11 @@ export function SuperAdminConsolePage({
 
     if (path.startsWith('/admin/database/')) {
       return (
-        <PostgresSubpageView
+        <PostgresControlPlane
           subRoute={path}
+          repository={repository}
+          onStatus={(msg) => setStatusNotice(msg)}
+          onError={(msg) => setErrorMsg(msg)}
           onOpenCli={(cmd) => openCliWithCommand(cmd)}
         />
       );

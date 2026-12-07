@@ -1,3 +1,13 @@
+import type {
+  DataMaskingRule,
+  PostgresDataApiConfigResult,
+  PostgresMonitoringResult,
+  PostgresRolesResult,
+  PostgresSchemasResult,
+  PostgresSnapshotExportResult,
+  PostgresSqlExecutionResult,
+  ScopedDataApiToken,
+} from "../entities/AdminModels.js";
 import type { AdminObservabilityStatusResult } from '../entities/AdminModels';
 import type { AdminCostEstimateResult, AdminFeatureFlags, AdminFeatureFlagsResult, AdminQueueStatsResult, AdminTimeSeriesResult } from '../entities/AdminModels';
 import type { AdminAuthTimelineResult, AdminDispatchesResult, AdminProvidersHealthResult, AdminRuntimeErrorsResult, AdminTemplatePreviewResult } from '../entities/AdminModels';
@@ -83,4 +93,14 @@ export interface AdminRepository {
   getFeatureFlags?(): Promise<AdminFeatureFlagsResult>;
   updateFeatureFlags?(patch: Partial<Omit<AdminFeatureFlags, 'updatedAt' | 'updatedByAdminId'>>): Promise<AdminFeatureFlagsResult>;
   getObservabilityStatus?(): Promise<AdminObservabilityStatusResult>;
+  getPostgresMonitoring?(window?: string): Promise<PostgresMonitoringResult>;
+  cancelPostgresQuery?(pid: number, terminate?: boolean): Promise<{ pid: number; terminated: boolean; signaled: boolean }>;
+  executePostgresSql?(params: { sql: string; allowWrite?: boolean; explain?: boolean }): Promise<PostgresSqlExecutionResult>;
+  exportPostgresSnapshot?(params: { tables?: string[]; maskPii?: boolean }): Promise<PostgresSnapshotExportResult>;
+  runPostgresMaintenance?(params: { action: "VACUUM_ANALYZE" | "ANALYZE"; tableName?: string }): Promise<{ operation: PostgresMonitoringResult["systemOperations"][number] }>;
+  getPostgresSchemas?(): Promise<PostgresSchemasResult>;
+  getPostgresRoles?(): Promise<PostgresRolesResult>;
+  getPostgresConfig?(): Promise<PostgresDataApiConfigResult>;
+  updatePostgresMasking?(params: { dataApiEnabled?: boolean; rules?: DataMaskingRule[] }): Promise<PostgresDataApiConfigResult>;
+  createPostgresDataApiToken?(params: { label: string; allowedTables: string[]; readOnly?: boolean; ttlDays?: number }): Promise<{ token: string; metadata: ScopedDataApiToken }>;
 }

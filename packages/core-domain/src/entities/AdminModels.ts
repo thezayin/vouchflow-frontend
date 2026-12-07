@@ -315,3 +315,139 @@ export interface AdminObservabilityStatusResult {
     telemetryLogIngest: { configured: boolean };
   };
 }
+
+export interface PostgresMonitoringResult {
+  window: string;
+  checkedAt: string;
+  compute: {
+    status: string;
+    databaseName: string;
+    cacheHitRate: number;
+    databaseSizeBytes: number;
+    deadlocks: number;
+    xactCommit: number;
+    xactRollback: number;
+    tupInserted: number;
+    tupUpdated: number;
+    tupDeleted: number;
+  };
+  connections: {
+    total: number;
+    active: number;
+    idle: number;
+    idleInTransaction: number;
+    poolerMaxClientConnections: number;
+    maxWaitSeconds: number;
+  };
+  activeQueries: Array<{
+    pid: number;
+    username: string;
+    applicationName: string;
+    clientAddr: string | null;
+    state: string | null;
+    waitEventType: string | null;
+    waitEvent: string | null;
+    durationSec: string | number | null;
+    query: string;
+  }>;
+  tableStats: Array<{
+    tableName: string;
+    seqScan: number;
+    idxScan: number;
+    liveTuples: number;
+    deadTuples: number;
+    lastVacuum: string | null;
+    lastAutovacuum: string | null;
+  }>;
+  advisors: Array<{
+    severity: "info" | "warn";
+    title: string;
+    detail: string;
+    recommendation: string;
+  }>;
+  systemOperations: Array<{
+    id: string;
+    operation: string;
+    target: string;
+    status: "COMPLETED" | "FAILED";
+    durationMs: number;
+    executedAt: string;
+    actorEmail: string;
+  }>;
+}
+
+export interface PostgresSqlExecutionResult {
+  mode: "READ" | "WRITE" | "EXPLAIN";
+  statementType: string;
+  durationMs: number;
+  rowCount: number;
+  truncated: boolean;
+  columns: string[];
+  rows: Array<Record<string, unknown>>;
+}
+
+export interface PostgresSchemasResult {
+  schema: string;
+  tables: Array<{
+    tableName: string;
+    totalBytes: number;
+    tableBytes: number;
+    indexBytes: number;
+    estimatedRows: number;
+  }>;
+  migrations: Array<{
+    id: string;
+    migrationName: string;
+    checksum: string;
+    startedAt: string;
+    finishedAt: string | null;
+    appliedStepsCount: number;
+  }>;
+}
+
+export interface PostgresRolesResult {
+  postgresRoles: Array<{
+    roleName: string;
+    isSuperuser: boolean;
+    canCreateRole: boolean;
+    canCreateDb: boolean;
+    canLogin: boolean;
+    connectionLimit: number;
+  }>;
+  applicationRoles: Array<{
+    role: string;
+    userCount: number;
+  }>;
+}
+
+export interface DataMaskingRule {
+  id: string;
+  table: string;
+  column: string;
+  strategy: "FULL_REDACT" | "PARTIAL_EMAIL" | "LAST_4" | "HASH_PREFIX";
+  enabled: boolean;
+}
+
+export interface ScopedDataApiToken {
+  id: string;
+  label: string;
+  prefix: string;
+  allowedTables: string[];
+  readOnly: boolean;
+  createdAt: string;
+  expiresAt: string;
+}
+
+export interface PostgresDataApiConfigResult {
+  dataApiEnabled: boolean;
+  maskingRules: DataMaskingRule[];
+  tokens: ScopedDataApiToken[];
+}
+
+export interface PostgresSnapshotExportResult {
+  exportedAt: string;
+  masked: boolean;
+  tableCount: number;
+  totalRows: number;
+  data: Record<string, unknown[]>;
+}

@@ -197,6 +197,17 @@ export function OpsCliConsole({
         appendEntry(trimmed, res.flags.maintenanceBanner ? `Banner set: "${res.flags.maintenanceBanner}"` : 'Banner cleared.', 'ok');
         return;
       }
+      if (root === 'db' && sub === 'sql' && repository.executePostgresSql) {
+        const sqlQuery = trimmed.replace(/^db\s+sql\s+/i, "");
+        const res = await repository.executePostgresSql({ sql: sqlQuery, allowWrite: false });
+        appendEntry(trimmed, `[${res.mode} · ${res.durationMs}ms · ${res.rowCount} rows]\n${JSON.stringify(res.rows, null, 2)}`, 'ok');
+        return;
+      }
+      if (root === 'db' && sub === 'vacuum' && repository.runPostgresMaintenance) {
+        const res = await repository.runPostgresMaintenance({ action: "VACUUM_ANALYZE", tableName: parts[2] });
+        appendEntry(trimmed, `VACUUM ANALYZE completed on ${res.operation.target} in ${res.operation.durationMs}ms.`, 'ok');
+        return;
+      }
       if (root === 'db' && sub === 'browse' && parts[2] && repository.browseTable) {
         const res = await repository.browseTable({ table: parts[2], page: 1, pageSize: 5 });
         appendEntry(trimmed, `Table ${res.table} (total=${res.total}):\n${JSON.stringify(res.rows, null, 2)}`, 'ok');
