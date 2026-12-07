@@ -158,6 +158,128 @@ export function AnalyticsCostSection({ repository, onError }: Slice3SectionProps
   );
 }
 
+export function BullMqQueueSection({ repository, onStatus, onError }: Slice3SectionProps) {
+  const [queueStats, setQueueStats] = useState<AdminQueueStatsResult | null>(null);
+  const [busy, setBusy] = useState(false);
+  const loadQueue = async () => {
+    try {
+      if (!repository.getQueuesStatus) return;
+      setQueueStats(await repository.getQueuesStatus());
+    } catch (err) {
+      onError(err instanceof Error ? err.message : "Failed to load BullMQ queue status");
+    }
+  };
+  useEffect(() => { void loadQueue(); }, []);
+  const handleQueueAction = async (action: "pause" | "resume" | "retry-failed" | "clean-failed") => {
+    if (!repository.controlQueues) return;
+    setBusy(true);
+    try {
+      setQueueStats(await repository.controlQueues(action));
+      onStatus(`Executed queue action: ${action}.`);
+    } catch (err) {
+      onError(err instanceof Error ? err.message : "Queue action failed");
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <Card>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "10px" }}>
+        <div>
+          <h2 style={{ margin: 0, fontSize: "16px", fontWeight: 700 }}>BullMQ Queue &amp; Worker Controls</h2>
+          <p style={{ margin: "2px 0 0", fontSize: "12px", color: "var(--vf-text-muted-canvas)" }}>
+            Inspect live Redis queue depth and pause, resume, or bulk-retry failed dispatch jobs.
+          </p>
+        </div>
+        <OutlinePillButton type="button" disabled={busy} onClick={() => void loadQueue()}>Refresh Queue</OutlinePillButton>
+      </div>
+      {queueStats ? (
+        <div style={{ marginTop: "12px", display: "flex", flexDirection: "column", gap: "10px", fontSize: "12px" }}>
+          <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", alignItems: "center" }}>
+            <StatusBadge tone={queueStats.isPaused ? "warn" : "ok"}>{queueStats.queueName}: {queueStats.isPaused ? "PAUSED" : "RUNNING"}</StatusBadge>
+            <span>Waiting: <strong>{queueStats.counts.waiting}</strong></span>
+            <span>Active: <strong>{queueStats.counts.active}</strong></span>
+            <span>Delayed: <strong>{queueStats.counts.delayed}</strong></span>
+            <span>Failed: <strong>{queueStats.counts.failed}</strong></span>
+            <span>Completed: <strong>{queueStats.counts.completed}</strong></span>
+          </div>
+          <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+            <OutlinePillButton type="button" disabled={busy} onClick={() => void handleQueueAction(queueStats.isPaused ? "resume" : "pause")}>{queueStats.isPaused ? "Resume Worker Queue" : "Pause Worker Queue"}</OutlinePillButton>
+            <OutlinePillButton type="button" disabled={busy || queueStats.counts.failed === 0} onClick={() => void handleQueueAction("retry-failed")}>Retry Failed Jobs ({queueStats.counts.failed})</OutlinePillButton>
+            <OutlinePillButton type="button" disabled={busy || queueStats.counts.failed === 0} onClick={() => void handleQueueAction("clean-failed")}>Clean Failed Jobs</OutlinePillButton>
+          </div>
+        </div>
+      ) : null}
+    </Card>
+  );
+}
+
+export function PlatformFlagsAndTelemetrySection({ repository, onStatus, onError }: Slice3SectionProps) {
+  const [flags, setFlags] = useState<AdminFeatureFlags | null>(null);
+  const [bannerDraft, setBannerDraft] = useState("");
+  const [obsStatus, setObsStatus] = useState<AdminObservabilityStatusResult | null>(null);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    Promise.all([
+      repository.getFeatureFlags ? repository.getFeatureFlags() : Promise.resolve(null),
+      repository.getObservabilityStatus ? repository.getObservabilityStatus() : Promise.resolve(null),
+    ]).then(([fRes, oRes]) => {
+      if (fRes) { setFlags(fRes.flags); setBannerDraft(fRes.flags.maintenanceBanner); }
+      if (oRes) setObsStatus(oRes);
+    }).catch((err) => onError(err instanceof Error ? err.message : "Failed to load feature flag controls"));
+  }, []);
+  const handleSaveFlags = async (patch: Partial<Omit<AdminFeatureFlags, "updatedAt" | "updatedByAdminId">>) => {
+    if (!repository.updateFeatureFlags) return;
+    setBusy(true);
+    try {
+      const updated = await repository.updateFeatureFlags(patch);
+      setFlags(updated.flags);
+      setBannerDraft(updated.flags.maintenanceBanner);
+      onStatus("Updated platform feature flags & safety switches.");
+    } catch (err) {
+      onError(err instanceof Error ? err.message : "Failed to update feature flags");
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
+      <Card>
+        <h2 style={{ margin: 0, fontSize: "16px", fontWeight: 700 }}>Feature Flags &amp; Maintenance Banner Toggles</h2>
+        <p style={{ margin: "2px 0 12px", fontSize: "12px", color: "var(--vf-text-muted-canvas)" }}>
+          Toggle global platform switches and configure a system-wide maintenance notice without redeploying.
+        </p>
+        {flags ? (
+          <div style={{ display: "flex", flexDirection: "column", gap: "10px", fontSize: "12px" }}>
+            <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+              <OutlinePillButton type="button" disabled={busy} onClick={() => void handleSaveFlags({ signupsEnabled: !flags.signupsEnabled })}>Signups: {flags.signupsEnabled ? "ENABLED" : "DISABLED"}</OutlinePillButton>
+              <OutlinePillButton type="button" disabled={busy} onClick={() => void handleSaveFlags({ outboundSmsEnabled: !flags.outboundSmsEnabled })}>Global SMS: {flags.outboundSmsEnabled ? "ENABLED" : "DISABLED"}</OutlinePillButton>
+              <OutlinePillButton type="button" disabled={busy} onClick={() => void handleSaveFlags({ outboundEmailEnabled: !flags.outboundEmailEnabled })}>Global Email: {flags.outboundEmailEnabled ? "ENABLED" : "DISABLED"}</OutlinePillButton>
+              <OutlinePillButton type="button" disabled={busy} onClick={() => void handleSaveFlags({ strictGeoBlockEnabled: !flags.strictGeoBlockEnabled })}>Geo/IP Rules: {flags.strictGeoBlockEnabled ? "ENFORCED" : "BYPASSED"}</OutlinePillButton>
+            </div>
+            <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", alignItems: "center" }}>
+              <input type="text" placeholder="Maintenance banner message (leave empty to hide)" value={bannerDraft} onChange={(e) => setBannerDraft(e.target.value)} style={{ flex: "1 1 260px", padding: "7px 10px", borderRadius: "8px", border: "1px solid var(--vf-border)", background: "var(--vf-surface)", color: "inherit" }} />
+              <PrimaryPillButton type="button" disabled={busy} onClick={() => void handleSaveFlags({ maintenanceBanner: bannerDraft })}>Save Banner</PrimaryPillButton>
+            </div>
+          </div>
+        ) : null}
+      </Card>
+      <Card>
+        <h2 style={{ margin: 0, fontSize: "16px", fontWeight: 700 }}>External Observability &amp; Telemetry Sinks</h2>
+        <p style={{ margin: "2px 0 10px", fontSize: "12px", color: "var(--vf-text-muted-canvas)" }}>
+          PII-redacted error reporting, product analytics, consent-aware GA4, and W3C OpenTelemetry trace propagation.
+        </p>
+        <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", fontSize: "12px" }}>
+          <StatusBadge tone="ok">PII Redaction: Active</StatusBadge>
+          <StatusBadge tone={obsStatus?.sinks.sentry.configured ? "ok" : "neutral"}>Sentry: {obsStatus?.sinks.sentry.configured ? "Connected" : "Env Standby"}</StatusBadge>
+          <StatusBadge tone={obsStatus?.sinks.posthog.configured ? "ok" : "neutral"}>PostHog: {obsStatus?.sinks.posthog.configured ? "Connected" : "Env Standby"}</StatusBadge>
+          <StatusBadge tone={obsStatus?.sinks.openTelemetry.configured ? "ok" : "neutral"}>OpenTelemetry OTLP: {obsStatus?.sinks.openTelemetry.configured ? "Exporting" : "W3C Trace Headers Active"}</StatusBadge>
+        </div>
+      </Card>
+    </div>
+  );
+}
+
 export function OpsFlagsSection({ repository, onStatus, onError }: Slice3SectionProps) {
   const [queueStats, setQueueStats] = useState<AdminQueueStatsResult | null>(null);
   const [flags, setFlags] = useState<AdminFeatureFlags | null>(null);
